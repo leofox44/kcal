@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>NutriSnap</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=wT7V7-ssKAJPYJ5pVoRPZYvDvRp3ptfMbuDNNYWa2Z4CNf9RfvJpCSEFX5KWOffp4TY01adMVTg_RCb9ozjVlgggyG1aeq3Hre2CWoZu2C9lhm9JZ_I1N2opo2tvuHS4" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=NTkYALu1UrfAcNHy60Bh3bQ6hb0MS_SPy3PhKy06gMfRGQB2IckI2Y4vHEnj6pcRTowo6U62PeCey2J-6ESEuJilg6cjZBlvjvHwlxDWYPrwrs8pfCTpBodd6sQxopyE" charset="UTF-8"></script><style>
 :root{--g:#16a34a;--gd:#15803d;--gl:#dcfce7;--bg:#f6f8f6;--tx:#1f2937;--mu:#6b7280;--bd:#e5e7eb;--or:#f59e0b;--rd:#ef4444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:95px}
@@ -217,6 +217,17 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
   <label>Catégorie</label><select id="portCat" onchange="fillPortFoods()"></select>
   <label>Aliment</label><select id="portFood" onchange="calcPortion()"></select>
   <div id="portRes"></div>
+  <button class="btn sec" type="button" onclick="togglePortFoodForm()">+ Ajouter un aliment</button>
+  <div id="portFoodForm" class="card" style="display:none;margin-top:12px;background:#f8faf8">
+    <h3 style="font-size:15px">Nouvel aliment</h3>
+    <label for="portNewName">Nom</label><input id="portNewName" maxlength="80" placeholder="Ex. tofu aux herbes">
+    <label for="portNewCat">Catégorie</label><select id="portNewCat"></select>
+    <label for="portNewNutrition">Valeurs pour 100 g</label><input id="portNewNutrition" placeholder="200kcal 10p 30g 20l" autocomplete="off" aria-describedby="portNewHelp portNewError">
+    <div class="note" id="portNewHelp">Ordre requis : kcal, protéines (p), glucides (g), lipides (l). Les nombres seuls sont aussi acceptés.</div>
+    <label for="portNewPortion">Portion habituelle en g (optionnel)</label><input id="portNewPortion" type="number" min="1" step="1" placeholder="100" inputmode="numeric">
+    <div id="portNewError" class="tip" role="alert" style="display:none"></div>
+    <button class="btn" type="button" onclick="addPortFood()">Enregistrer l’aliment</button>
+  </div>
 </div></div>
 
 <script>
@@ -267,7 +278,7 @@ const FOOD_CATS={
 ["Coca-Cola",42,0,10.6,0,330],["Jus d'orange",45,0.7,10,0.2,200],["Bière",43,0.5,3.6,0,250],["Vin rouge",85,0.1,2.6,0,125],
 ["Café sans sucre",2,0.1,0,0,150],["Lait de soja",33,3,0.5,1.8,200],["Lait d'amande",24,1,3,1,200],["Lait d'avoine",46,1,7,1.5,200]]
 };
-const FOODS=Object.entries(FOOD_CATS).flatMap(([cat,list])=>
+let FOODS=Object.entries(FOOD_CATS).flatMap(([cat,list])=>
   list.map(a=>({cat,n:a[0],k:a[1],p:a[2],c:a[3],l:a[4],s:a[5]}))
 );
 
@@ -279,6 +290,8 @@ try{S=JSON.parse(localStorage.getItem('ns')||'null')}catch(e){S=null}
 if(!S||typeof S!=='object'||Array.isArray(S))S={profile:null,days:{},key:''};
 if(!S.days||typeof S.days!=='object'||Array.isArray(S.days))S.days={};
 if(typeof S.key!=='string')S.key='';
+if(!Array.isArray(S.customFoods))S.customFoods=[];
+FOODS=FOODS.concat(S.customFoods.filter(f=>f&&typeof f.n==='string'&&typeof f.cat==='string').map(f=>({cat:f.cat,n:f.n,k:+f.k||0,p:+f.p||0,c:+f.c||0,l:+f.l||0,s:+f.s||100,custom:true}))); 
 Object.values(S.days).forEach(d=>{if(d&&typeof d==='object'){if(!Array.isArray(d.items))d.items=[];if(!Array.isArray(d.sport))d.sport=[]}});
 let curDate=new Date(),curMeal='lu',pending=null,portMeal='lu',selSport=null;
 let agendaMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),agendaDate=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
@@ -422,8 +435,49 @@ function openPortion(){
 }
 function fillPortCats(){
   const cats=Object.keys(FOOD_CATS).filter(c=>FOODS.some(f=>f.cat===c));
+  const previous=$('portCat').value;
   $('portCat').innerHTML=cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  if(cats.includes(previous))$('portCat').value=previous;
+  $('portNewCat').innerHTML=cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
   fillPortFoods();
+}
+function togglePortFoodForm(){
+  const form=$('portFoodForm'),opening=form.style.display==='none';
+  form.style.display=opening?'block':'none';
+  if(opening){$('portNewError').style.display='none';$('portNewName').focus()}
+}
+function parsePortNutrition(raw){
+  const num='([+-]?(?:\\d+(?:[.,]\\d+)?|[.,]\\d+))';
+  const labeled=new RegExp('^\\s*'+num+'\\s*kcal\\s*[,;]?\\s*'+num+'\\s*p\\s*[,;]?\\s*'+num+'\\s*g\\s*[,;]?\\s*'+num+'\\s*l\\s*$','i');
+  let m=raw.trim().match(labeled),vals;
+  if(m)vals=m.slice(1).map(v=>Number(v.replace(',','.')));
+  else{
+    const spaces=new RegExp('^\\s*'+num+'\\s+'+num+'\\s+'+num+'\\s+'+num+'\\s*$');
+    const comma=/^\\s*[+-]?\\d+(?:\\.\\d+)?\\s*,\\s*[+-]?\\d+(?:\\.\\d+)?\\s*,\\s*[+-]?\\d+(?:\\.\\d+)?\\s*,\\s*[+-]?\\d+(?:\\.\\d+)?\\s*$/;
+    m=raw.trim().match(spaces);
+    if(m)vals=m.slice(1).map(v=>Number(v.replace(',','.')));
+    else if(comma.test(raw))vals=raw.split(',').map(v=>Number(v.trim()));
+  }
+  if(!vals||vals.length!==4||vals.some(v=>!Number.isFinite(v)||v<0))return null;
+  return{k:vals[0],p:vals[1],c:vals[2],l:vals[3]};
+}
+function addPortFood(){
+  const name=$('portNewName').value.trim(),cat=$('portNewCat').value,raw=$('portNewNutrition').value;
+  const error=$('portNewError');
+  const fail=msg=>{error.textContent=msg;error.style.display='block'};
+  error.textContent='';error.style.display='none';
+  if(!name)return fail('Saisis le nom de l’aliment.');
+  if(!Object.prototype.hasOwnProperty.call(FOOD_CATS,cat))return fail('Choisis une catégorie existante.');
+  const nutrition=parsePortNutrition(raw);
+  if(!nutrition)return fail('Format invalide. Indique kcal, p, g, l dans cet ordre (ex. « 200kcal 10p 30g 20l ») ou exactement 4 nombres.');
+  const portionRaw=$('portNewPortion').value.trim();
+  const portion=portionRaw===''?100:Number(portionRaw.replace(',','.'));
+  if(!Number.isFinite(portion)||portion<=0)return fail('La portion habituelle doit être un nombre de grammes supérieur à zéro.');
+  const food={cat,n:name,...nutrition,s:portion,custom:true};
+  S.customFoods.push(food);FOODS.push(food);save();
+  $('portCat').value=cat;fillPortFoods();
+  const addedIndex=FOODS.indexOf(food);$('portFood').value=String(addedIndex);calcPortion();
+  $('portNewName').value='';$('portNewNutrition').value='';$('portNewPortion').value='';$('portFoodForm').style.display='none';
 }
 function fillPortFoods(){
   const cat=$('portCat').value;
