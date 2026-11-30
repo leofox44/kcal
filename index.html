@@ -2,16 +2,18 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>NutriSnap</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=j8_a23LAiWo1Lb8be6b0U39_s4xyB_E5XptV9CygEb3bh6W0PvAuRrwXJixWUqKbCabO9mjSTF2-D0oJzwO53Ms_yB4Py1BTMroReMSidCUWatS1ZGN4-Nrz4V-v0Lb6" charset="UTF-8"></script><style>
+<title>NutriSnapV2</title>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=qT8C4-xyoCmN9YA_HY53E8fu2GLyigaxRkUkdPtD3Cvgcwo0aoVLghcwZD25SwQ7OqpCx_lFFqF9mN_L-Uky-Zpr1OBR4zcGbn0umzeYwf76oqhVD2RRSDA2mFQ-wy-Z" charset="UTF-8"></script><style>
 :root{--g:#16a34a;--gd:#15803d;--gl:#dcfce7;--bg:#f6f8f6;--tx:#1f2937;--mu:#6b7280;--bd:#e5e7eb;--or:#f59e0b;--rd:#ef4444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background-color:var(--bg);color:var(--tx);padding-bottom:95px}
-#runtimeErrorBanner{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;padding:14px 16px;background:#7f1d1d;color:#fff;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+button,a,[role="button"]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(22,163,74,.18)}
+label{cursor:pointer}
+body{margin:0;min-height:100vh;min-height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background-color:var(--bg);color:var(--tx);padding-bottom:95px}
+#runtimeErrorBanner{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;pointer-events:none;padding:14px 16px;background:#7f1d1d;color:#fff;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 header{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;position:sticky;top:0;z-index:10}
 header h1{margin:0;font-size:20px;display:flex;justify-content:space-between;align-items:center}
 .datenav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;font-size:14px}
@@ -89,7 +91,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
 </head>
 <body onerror='(function(e){try{var p=document.getElementById("runtimeErrorBanner");if(p){p.textContent="Erreur au démarrage : "+String(e&&e.message||e||"Erreur JavaScript")+(e&&e.filename?"\n"+e.filename+":"+e.lineno+":"+e.colno:"");p.style.display="block";}}catch(x){}return false;})(event)'>
 <div id="runtimeErrorBanner" role="alert" aria-live="assertive"></div>
-<div id="loadingNotice" role="status" style="position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:#f6f8f6;color:#1f2937;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Chargement…</div>
+<div id="loadingNotice" role="status" style="display:none;position:fixed;inset:0;z-index:9998;pointer-events:none;align-items:center;justify-content:center;background:#f6f8f6;color:#1f2937;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Chargement…</div>
 <script>
 /* Diagnostic ES5 autonome : reste actif même si le script applicatif ne peut pas être analysé. */
 (function(){
