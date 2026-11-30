@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>NutriSnap</title>
-<style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=wT7V7-ssKAJPYJ5pVoRPZYvDvRp3ptfMbuDNNYWa2Z4CNf9RfvJpCSEFX5KWOffp4TY01adMVTg_RCb9ozjVlgggyG1aeq3Hre2CWoZu2C9lhm9JZ_I1N2opo2tvuHS4" charset="UTF-8"></script><style>
 :root{--g:#16a34a;--gd:#15803d;--gl:#dcfce7;--bg:#f6f8f6;--tx:#1f2937;--mu:#6b7280;--bd:#e5e7eb;--or:#f59e0b;--rd:#ef4444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:95px}
@@ -67,13 +67,30 @@ input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10
 .hist i{display:block;background:var(--g);border-radius:4px 4px 0 0;margin-bottom:3px;min-height:2px}
 .note{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.4}
 hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
+/* Agenda */
+.agenda-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.agenda-top h2{margin:0;font-size:18px;text-transform:capitalize}
+.agenda-top button{border:0;background:var(--gl);color:var(--gd);border-radius:10px;padding:8px 14px;font-size:20px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-head{text-align:center;font-size:10px;color:var(--mu);font-weight:700;padding:4px 0}
+.cal-day{min-height:79px;padding:5px 3px;border:1px solid var(--bd);border-radius:9px;background:#fff;text-align:center;overflow:hidden;color:var(--tx)}
+.cal-day.out{visibility:hidden}.cal-day.selected{border:2px solid var(--g);background:#f0fdf4;padding:4px 2px}
+.cal-day.today .num{color:var(--g);font-weight:800}.cal-day .num{display:block;font-size:12px;font-weight:600;margin-bottom:3px}
+.cal-day .day-k,.cal-day .day-p{display:block;font-size:9px;line-height:1.25;white-space:nowrap}
+.sport-mark{display:block;color:var(--g);font-size:9px;line-height:1;margin-top:2px}
+.day-detail{border-top:1px solid var(--bd);margin-top:14px;padding-top:12px}
+.day-detail h3{font-size:15px;margin:0 0 8px;text-transform:capitalize}
+.day-totals{display:flex;gap:8px;margin:8px 0 12px}.day-totals span{flex:1;background:#f0fdf4;border-radius:10px;padding:10px 5px;text-align:center;font-size:12px}.day-totals b{display:block;font-size:17px;color:var(--gd)}
+.session-row{padding:10px 0;border-top:1px solid var(--bd);display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.session-row small{display:block;color:var(--mu);margin-top:3px;line-height:1.35}.session-row button{border:0;background:none;color:var(--rd);font-size:18px;padding:0 6px}
+@media(max-width:390px){nav button{font-size:9px}nav button svg{width:21px;height:21px}.cal-day{min-height:72px}.cal-grid{gap:3px}}
 </style>
 </head>
 <body>
 
 <header>
   <h1>🥗 NutriSnap <span id="hdrK" style="font-size:13px;font-weight:400"></span></h1>
-  <div class="datenav"><button onclick="chDay(-1)">‹</button><span id="dateLbl"></span><button onclick="chDay(1)">›</button></div>
+  <div class="datenav" id="dailyNav"><button onclick="chDay(-1)">‹</button><span id="dateLbl"></span><button onclick="chDay(1)">›</button></div>
 </header>
 
 <main>
@@ -99,6 +116,24 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
       <div class="chips" id="sportChips"></div>
       <div class="row"><input type="number" id="sportMin" placeholder="Minutes" inputmode="numeric"><button class="btn" style="margin:0;padding:11px" onclick="addSport()">Ajouter</button></div>
       <div id="sportList" class="note"></div>
+    </div>
+  </section>
+
+  <section id="v-agenda" class="view">
+    <div class="card">
+      <div class="agenda-top"><button aria-label="Mois précédent" onclick="changeMonth(-1)">‹</button><h2 id="monthLabel"></h2><button aria-label="Mois suivant" onclick="changeMonth(1)">›</button></div>
+      <div class="cal-grid" id="calendar"></div>
+      <div class="day-detail" id="agendaDetail"></div>
+    </div>
+    <div class="card">
+      <h2>🏃 Ajouter une séance</h2>
+      <label for="exerciseType">Type de sport</label>
+      <select id="exerciseType" onchange="toggleOtherSport()"><option value="course">Course</option><option value="marche">Marche</option><option value="vélo">Vélo</option><option value="natation">Natation</option><option value="musculation">Musculation</option><option value="yoga">Yoga</option><option value="football">Football</option><option value="autre">Autre</option></select>
+      <div id="otherSportWrap" style="display:none"><label for="otherSport">Préciser le sport</label><input id="otherSport" maxlength="50" placeholder="Ex. escalade"></div>
+      <div class="row"><div><label for="exerciseDist">Distance (km, optionnel)</label><input type="number" id="exerciseDist" inputmode="decimal" min="0" step="0.1" placeholder="0"></div><div><label for="exerciseMin">Durée (minutes)</label><input type="number" id="exerciseMin" inputmode="numeric" min="1" step="1" placeholder="30"></div></div>
+      <label for="exerciseDesc">Description (optionnelle)</label><input id="exerciseDesc" maxlength="160" placeholder="Parcours, ressenti…">
+      <label for="exerciseDate">Date</label><input type="date" id="exerciseDate">
+      <button class="btn" onclick="addActivity()">Enregistrer la séance</button>
     </div>
   </section>
 
@@ -134,6 +169,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
 
 <nav>
   <button class="act" onclick="go('home',this)"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Journal</button>
+  <button onclick="go('agenda',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</button>
   <button onclick="go('stats',this)"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
   <button class="cam" onclick="openAdd(guessMeal(),true)"><i><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></i></button>
   <button onclick="openPortion()"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M4 7h16M4 7l-2 7a3 3 0 0 0 6 0zM20 7l-2 7a3 3 0 0 0 6 0z" transform="translate(-1 0)"/></svg>Portions</button>
@@ -238,13 +274,21 @@ const FOODS=Object.entries(FOOD_CATS).flatMap(([cat,list])=>
 const MEALS=[{id:'bf',n:'🌅 Petit-déjeuner'},{id:'lu',n:'☀️ Déjeuner'},{id:'sn',n:'🍎 Goûter'},{id:'di',n:'🌙 Dîner'}];
 const SPORTS=[["🏃 Course",10],["🚴 Vélo",8],["🏊 Natation",9],["🏋️ Muscu",6],["⚽ Sport co.",9],["🚶 Marche",4],["🧘 Yoga",3],["💃 Fitness",7]];
 
-let S=JSON.parse(localStorage.getItem('ns')||'null')||{profile:null,days:{},key:''};
+let S;
+try{S=JSON.parse(localStorage.getItem('ns')||'null')}catch(e){S=null}
+if(!S||typeof S!=='object'||Array.isArray(S))S={profile:null,days:{},key:''};
+if(!S.days||typeof S.days!=='object'||Array.isArray(S.days))S.days={};
+if(typeof S.key!=='string')S.key='';
+Object.values(S.days).forEach(d=>{if(d&&typeof d==='object'){if(!Array.isArray(d.items))d.items=[];if(!Array.isArray(d.sport))d.sport=[]}});
 let curDate=new Date(),curMeal='lu',pending=null,portMeal='lu',selSport=null;
+let agendaMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),agendaDate=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
 const save=()=>localStorage.setItem('ns',JSON.stringify(S));
 const dk=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),j=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+j};
-const day=()=>{const k=dk(curDate);return S.days[k]=S.days[k]||{items:[],sport:[]}};
+const day=()=>{const k=dk(curDate),d=S.days[k]||(S.days[k]={items:[],sport:[]});if(!Array.isArray(d.items))d.items=[];if(!Array.isArray(d.sport))d.sport=[];return d};
 const r=Math.round;
 const $=id=>document.getElementById(id);
+
+function escapeHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 /* ---- Calculs ---- */
 function bmr(p){return p.sex==='m'?10*p.w+6.25*p.h-5*p.age+5:10*p.w+6.25*p.h-5*p.age-161}
@@ -269,9 +313,9 @@ function mealTip(id,k){
   const sp=day().sport.length>0||(S.profile&&+S.profile.reg>=2);
   return {
     bf:"Idéal : protéines + glucides complexes. Ex : flocons d'avoine + yaourt grec + fruit, ou 2 œufs + pain complet."+(sp?" Ajoute des glucides si tu t'entraînes.":""),
-    lu:"Assiette type : ½ légumes, ¼ protéines (viande, poisson, œufs), ¼ féculents. Environ "+r(k*.4/1.58)+" g de pâtes cuites + protéine + légumes.",
+    lu:"Assiette type : ½ légumes, ¼ protéines végétales (tofu, tempeh, légumineuses) ou œufs, ¼ féculents. Environ "+r(k*.4/1.58)+" g de pâtes cuites + protéine + légumes.",
     sn:"Léger et utile : fruit + poignée d'amandes (25 g), ou yaourt / skyr / fromage blanc."+(sp?" Après le sport, ajoute des protéines.":""),
-    di:"Plus léger en féculents, riche en légumes et protéines. Ex : poisson ou volaille + légumes + "+r(k*.25/1.3)+" g de riz cuit."+(sp?" Après l'effort, garde des glucides.":"")
+    di:"Riche en légumes et protéines végétariennes. Ex : tofu, œufs ou légumineuses + légumes + "+r(k*.25/1.3)+" g de riz cuit."+(sp?" Après l'effort, garde des glucides.":"")
   }[id];
 }
 
@@ -292,7 +336,8 @@ function render(){
     ${its.map(i=>`<div class="item"><div>${i.n}<small>${i.g?i.g+' g · ':''}P${r(i.p||0)} G${r(i.c||0)} L${r(i.l||0)}</small></div><div><b>${r(i.k)}</b><button class="del" onclick="delItem('${i.id}')">🗑</button></div></div>`).join('')}
     <button class="addbtn" onclick="openAdd('${ml.id}')">+ Ajouter</button></div>`}).join('');
   renderAdvice(budget,t,sn,rem);
-   $ ('sportList').innerHTML=d.sport.map((s,i)=>` ${s.n} — ${s.min} min (+${r(s.k)} kcal) <a href="#" onclick="delSport(${i});return false">✕</a>`).join('<br>');
+  renderAgenda();
+   $ ('sportList').innerHTML=d.sport.map((s,i)=>` ${escapeHtml(s.n||s.type||'Sport')} — ${r(s.min||0)} min (+${r(s.k||0)} kcal) <a href="#" onclick="delSport(${i});return false">✕</a>`).join('<br>');
 }
 function renderAdvice(budget,t,sn,rem){
   let h='';
@@ -307,7 +352,7 @@ function renderAdvice(budget,t,sn,rem){
       }else h+=`<div class="tip ok">✅ Journée complète ! Il te reste ${r(rem)} kcal.</div>`;
     }
     h+=`<div class="tip ${sn.yes?'ok':''}">🍎 <b>Goûter ${sn.yes?'conseillé':'optionnel'}</b> — ${sn.why}</div>`;
-    const m=macroT();if(t.k>500&&t.p<m.p*.4&&new Date().getHours()>=14)h+=`<div class="tip">🥩 Protéines un peu basses (${r(t.p)}/${r(m.p)} g). Ajoute œufs, poisson, volaille, skyr ou légumineuses.</div>`;
+    const m=macroT();if(t.k>500&&t.p<m.p*.4&&new Date().getHours()>=14)h+=`<div class="tip">🥩 Protéines un peu basses (${r(t.p)}/${r(m.p)} g). Ajoute œufs, skyr, tofu ou légumineuses.</div>`;
   }
    $ ('advice').innerHTML=h;
 }
@@ -315,7 +360,7 @@ function renderAdvice(budget,t,sn,rem){
 /* ---- Navigation ---- */
 function go(v,btn){document.querySelectorAll('.view').forEach(e=>e.classList.remove('act')); $ ('v-'+v).classList.add('act');
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('act'));if(btn)btn.classList.add('act');
-  if(v==='stats')renderStats();if(v==='profile')loadProfile();window.scrollTo(0,0)}
+  if(v==='stats')renderStats();if(v==='profile')loadProfile();if(v==='agenda')renderAgenda();$('dailyNav').style.display=v==='agenda'?'none':'flex';window.scrollTo(0,0)}
 function chDay(n){curDate.setDate(curDate.getDate()+n);render()}
 function closeM(id){ $ (id).classList.remove('show')}
 
@@ -373,48 +418,35 @@ function addAI(){(window._ai||[]).forEach(i=>pushItem({n:i.nom,g:i.grammes,k:i.k
 /* ---- Portions ---- */
 function openPortion(){
   portMeal=nextMeal()||guessMeal();
-  $('portCat').innerHTML=Object.keys(FOOD_CATS).map(c=>`<option value="${c}">${c}</option>`).join('');
-  fillPortFoods();
-
+  fillPortCats();portChips();$('mPort').classList.add('show');calcPortion();
+}
 function fillPortCats(){
-  const cats=[...new Set(FOODS.map(f=>f.cat))];
-  $('portCat').innerHTML=cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const cats=Object.keys(FOOD_CATS).filter(c=>FOODS.some(f=>f.cat===c));
+  $('portCat').innerHTML=cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
   fillPortFoods();
 }
 function fillPortFoods(){
   const cat=$('portCat').value;
   const list=FOODS.map((f,i)=>({f,i})).filter(o=>o.f.cat===cat).sort((a,b)=>a.f.n.localeCompare(b.f.n,'fr'));
-  $('portFood').innerHTML=list.map(o=>`<option value="${o.i}">${o.f.n}</option>`).join('');
+  $('portFood').innerHTML=list.map(o=>`<option value="${o.i}">${escapeHtml(o.f.n)}</option>`).join('');
   calcPortion();
-}
-
-function fillPortFoods(){
-  const cat=$('portCat').value;
-  const list=FOODS.filter(f=>f.cat===cat).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
-  fillPortCats();
-}
-
-  portChips(); $('mPort').classList.add('show');calcPortion();
 }
 function portChips(){$('portChips').innerHTML=MEALS.map(x=>`<button class="chip ${x.id===portMeal?'act':''}" onclick="portMeal='${x.id}';portChips();calcPortion()">${x.n}</button>`).join('')}
 function calcPortion(){
-  const f=FOODS[+$('portFood').value];if(!f)return;
+  const f=FOODS[+$('portFood').value];if(!f){$('portRes').innerHTML='<div class="note">Choisis un aliment pour calculer une portion.</div>';return}
   const tg=target(),t=totals(),budget=tg+t.sport,rem=budget-t.k;
   const sn=snack().yes;
   const left=['bf','lu','sn','di'].filter(i=>(i!=='sn'||sn)&&ord(i)>=ord(portMeal));
   const wsum=left.reduce((a,i)=>a+mealBudget(i,budget),0);
   const already=day().items.filter(i=>i.meal===portMeal).reduce((a,i)=>a+i.k,0);
-  let mealK=Math.max(rem*mealBudget(portMeal,budget)/wsum,0);
+  let mealK=wsum>0?Math.max(rem*mealBudget(portMeal,budget)/wsum,0):Math.max(budget-already,0);
   if(!left.includes(portMeal))mealK=Math.max(mealBudget(portMeal,budget)-already,0);
-  // Un féculent/aliment seul occupe ~ 40% de l'assiette, sinon 100% pour fruit/laitage etc.
   const starch=/pâtes|riz|semoule|quinoa|pommes de terre|purée|lentilles|pois chiches|haricots rouges|frites|couscous/i.test(f.n);
-  const prot=/poulet|dinde|steak|boeuf|porc|saumon|thon|cabillaud|crevettes|sardines|oeuf|omelette|tofu|jambon/i.test(f.n);
-  const share=starch?.4:prot?.3:1;
-  const k=mealK*share;
-  const g=r(k/f.k*100/5)*5;
+  const prot=/oeuf|omelette|tofu|tempeh|seitan|steak végétal|skyr|fromage|yaourt|lentilles|pois chiches/i.test(f.n);
+  const share=starch?.4:prot?.3:1,k=Math.min(mealK*share,Math.max(mealK-already,0)),g=f.k>0?r(k/f.k*100/5)*5:0;
   $('portRes').innerHTML=`<div class="card" style="background:var(--gl);margin-top:14px;text-align:center">
     <div class="note" style="margin:0">Pour ton ${MEALS.find(x=>x.id===portMeal).n.replace(/^\S+\s/,'').toLowerCase()}</div>
-    <b style="font-size:34px">${g} g</b><div>de ${f.n.toLowerCase()} ≈ <b>${r(k)} kcal</b></div></div>
+    <b style="font-size:34px">${g} g</b><div>de ${escapeHtml(f.n.toLowerCase())} ≈ <b>${r(k)} kcal</b></div></div>
     <div class="note">Budget restant pour ce repas : ~${r(mealK)} kcal. ${starch?"Calculé pour que le féculent occupe environ 40 % de ton repas (le reste : légumes + protéines).":prot?"Calculé pour que la protéine occupe environ 30 % de ton repas.":"Calculé sur l'ensemble du budget du repas."}</div>`+
     (rem<=0?`<div class="tip">⚠️ Tu as déjà atteint ton objectif du jour : prends une petite portion ou privilégie des légumes.</div>`:'');
 }
@@ -429,7 +461,57 @@ function addSport(){
   day().sport.push({n:s[0],min,k});
   $('sportMin').value='';selSport=null;renderSportChips();save();render();
 }
-function delSport(i){day().sport.splice(i,1);save();render()}
+function delSport(i){const list=day().sport,entry=list[i];if(entry&&entry.id){const selected=agendaDate;agendaDate=dk(curDate);deleteActivity(entry.id);agendaDate=selected;renderAgenda();return}list.splice(i,1);save();render()}
+
+/* ---- Agenda et séances ---- */
+const SPORT_META={course:['🏃 Course',9.8],marche:['🚶 Marche',3.5],'vélo':['🚴 Vélo',7.5],natation:['🏊 Natation',8],musculation:['🏋️ Musculation',5],yoga:['🧘 Yoga',3],football:['⚽ Football',8],autre:['🏅 Autre',5]};
+function dateFromKey(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d)}
+function totalsForDate(key){const d=S.days[key];return (d&&Array.isArray(d.items)?d.items:[]).reduce((a,i)=>({k:a.k+(+i.k||0),p:a.p+(+i.p||0)}),{k:0,p:0})}
+function changeMonth(delta){agendaMonth=new Date(agendaMonth.getFullYear(),agendaMonth.getMonth()+delta,1);agendaDate=dk(agendaMonth);$('exerciseDate').value=agendaDate;renderAgenda()}
+function selectAgendaDate(key){agendaDate=key;curDate=dateFromKey(key);$('exerciseDate').value=key;render()}
+function renderAgenda(){
+  const cal=$('calendar');if(!cal)return;
+  $('monthLabel').textContent=agendaMonth.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const headers=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const offset=(agendaMonth.getDay()+6)%7,days=new Date(agendaMonth.getFullYear(),agendaMonth.getMonth()+1,0).getDate();
+  let html=headers.map(x=>`<div class="cal-head">${x}</div>`).join('');
+  for(let i=0;i<offset;i++)html+='<div class="cal-day out" aria-hidden="true"></div>';
+  const today=dk(new Date());
+  for(let n=1;n<=days;n++){
+    const dt=new Date(agendaMonth.getFullYear(),agendaMonth.getMonth(),n),key=dk(dt),tot=totalsForDate(key),entry=S.days[key],hasSport=!!(entry&&Array.isArray(entry.sport)&&entry.sport.length);
+    html+=`<button class="cal-day ${key===agendaDate?'selected ':''}${key===today?'today':''}" onclick="selectAgendaDate('${key}')" aria-label="${n} ${agendaMonth.toLocaleDateString('fr-FR',{month:'long'})}, ${r(tot.k)} kilocalories, ${r(tot.p)} grammes de protéines${hasSport?', séance de sport':''}"><span class="num">${n}</span><span class="day-k">${r(tot.k)} kcal</span><span class="day-p">P ${r(tot.p)} g</span>${hasSport?'<span class="sport-mark">● sport</span>':''}</button>`;
+  }
+  const trailing=(7-((offset+days)%7))%7;for(let i=0;i<trailing;i++)html+='<div class="cal-day out" aria-hidden="true"></div>';
+  cal.innerHTML=html;
+  const entry=S.days[agendaDate],tot=totalsForDate(agendaDate),d=dateFromKey(agendaDate);
+  const sessions=entry&&Array.isArray(entry.sport)?entry.sport:[];
+  $('agendaDetail').innerHTML=`<h3>${escapeHtml(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h3>
+    <div class="day-totals"><span><b>${r(tot.k)}</b>kcal</span><span><b>${r(tot.p)} g</b>protéines</span></div>
+    <b style="font-size:13px">Séances · ${sessions.length}</b>
+    ${sessions.length?sessions.map((s,i)=>{const name=escapeHtml(s.n||s.type||'Sport'),desc=s.desc?`<br>${escapeHtml(s.desc)}`:'',dist=+s.dist>0?` · ${escapeHtml(s.dist)} km`:'';return `<div class="session-row"><div>${name}<small>${r(s.min||0)} min${dist} · +${r(s.k||0)} kcal${desc}</small></div>${s.id?`<button aria-label="Supprimer la séance ${name}" onclick="deleteActivity('${escapeHtml(s.id)}')">×</button>`:''}</div>`}).join(''):'<div class="note">Aucune séance enregistrée.</div>'}`;
+}
+function toggleOtherSport(){$('otherSportWrap').style.display=$('exerciseType').value==='autre'?'block':'none'}
+function addActivity(){
+  const type=$('exerciseType').value,min=+$('exerciseMin').value,dist=$('exerciseDist').value===''?null:+$('exerciseDist').value;
+  const date=$('exerciseDate').value,desc=$('exerciseDesc').value.trim();
+  if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||dk(dateFromKey(date))!==date)return alert('Choisis une date valide.');
+  if(!Number.isInteger(min)||min<=0)return alert('Saisis une durée entière en minutes supérieure à zéro.');
+  if(dist!==null&&(!Number.isFinite(dist)||dist<0))return alert('La distance doit être positive.');
+  const meta=SPORT_META[type];if(!meta)return alert('Choisis un type de sport.');
+  const custom=type==='autre'?$ ('otherSport').value.trim():'';
+  if(type==='autre'&&!custom)return alert('Précise le sport choisi.');
+  const name=type==='autre'?`🏅 ${custom}`:meta[0],weight=S.profile&&+S.profile.w>0?+S.profile.w:70,k=meta[1]*3.5*weight/200*min;
+  const entry=S.days[date]||(S.days[date]={items:[],sport:[]});if(!Array.isArray(entry.items))entry.items=[];if(!Array.isArray(entry.sport))entry.sport=[];
+  entry.sport.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),type,name:normSport(type,custom),n:name,min,k,dist,desc});
+  agendaDate=date;const selected=dateFromKey(date);curDate=selected;agendaMonth=new Date(selected.getFullYear(),selected.getMonth(),1);
+  $('exerciseMin').value='';$('exerciseDist').value='';$('exerciseDesc').value='';if(type==='autre')$('otherSport').value='';
+  save();render();
+}
+function normSport(type,custom){return type==='autre'?custom:type}
+function deleteActivity(id){
+  const entry=S.days[agendaDate];if(!entry||!Array.isArray(entry.sport))return;
+  entry.sport=entry.sport.filter(s=>s.id!==id);if(!entry.sport.length&&!entry.items.length)delete S.days[agendaDate];save();render();
+}
 
 /* ---- Stats ---- */
 function renderStats(){
@@ -474,8 +556,10 @@ function saveKey(){
 
 /* ---- Démarrage ---- */
 renderSportChips();
+$('exerciseDate').value=dk(new Date());
 render();
-if(!S.profile){go('profile',document.querySelectorAll('nav button')[4])}
+if(!S.profile){go('profile',[...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('Profil')))}
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
