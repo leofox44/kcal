@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>NutriSnap</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=MMCo-CnV1wMHYOw-T87QEvARuUgSFBt4vOViVTk62ag1cZbzEgGx7HYnnRSmnzHjo819pkK2dFuH6_d2H6VkIEmGil5P8C4sFN_xYTsdRRRH-3z_W-JGu9nC7r3ERCHi" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=j8_a23LAiWo1Lb8be6b0U39_s4xyB_E5XptV9CygEb3bh6W0PvAuRrwXJixWUqKbCabO9mjSTF2-D0oJzwO53Ms_yB4Py1BTMroReMSidCUWatS1ZGN4-Nrz4V-v0Lb6" charset="UTF-8"></script><style>
 :root{--g:#16a34a;--gd:#15803d;--gl:#dcfce7;--bg:#f6f8f6;--tx:#1f2937;--mu:#6b7280;--bd:#e5e7eb;--or:#f59e0b;--rd:#ef4444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background-color:var(--bg);color:var(--tx);padding-bottom:95px}
@@ -90,6 +90,25 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
 <body onerror='(function(e){try{var p=document.getElementById("runtimeErrorBanner");if(p){p.textContent="Erreur au démarrage : "+String(e&&e.message||e||"Erreur JavaScript")+(e&&e.filename?"\n"+e.filename+":"+e.lineno+":"+e.colno:"");p.style.display="block";}}catch(x){}return false;})(event)'>
 <div id="runtimeErrorBanner" role="alert" aria-live="assertive"></div>
 <div id="loadingNotice" role="status" style="position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:#f6f8f6;color:#1f2937;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Chargement…</div>
+<script>
+/* Diagnostic ES5 autonome : reste actif même si le script applicatif ne peut pas être analysé. */
+(function(){
+  var ready=false;
+  function showFailure(message){
+    var notice=document.getElementById('loadingNotice');
+    var panel=document.getElementById('runtimeErrorBanner');
+    if(notice)notice.style.display='none';
+    if(panel){panel.textContent='Échec du démarrage : '+message;panel.style.display='block';}
+  }
+  window.__nutriMarkReady=function(){ready=true;};
+  window.addEventListener('error',function(event){
+    if(!ready&&event&&event.message)showFailure(String(event.message)+(event.lineno? ' (ligne '+event.lineno+')':''));
+  },true);
+  window.setTimeout(function(){
+    if(!ready)showFailure('initialisation non terminée après 8 secondes. Vérifie la console JavaScript et le cache du site.');
+  },8000);
+})();
+</script>
 
 <header>
   <h1>🥗 NutriSnap <span id="hdrK" style="font-size:13px;font-weight:400"></span></h1>
@@ -628,6 +647,7 @@ $('exerciseDate').value=dk(new Date());
 render();
 if(!S.profile){go('profile',[...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('Profil')))}
 const loadingNotice=document.getElementById('loadingNotice');if(loadingNotice)loadingNotice.style.display='none';
+if(window.__nutriMarkReady)window.__nutriMarkReady();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
