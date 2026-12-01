@@ -16,111 +16,30 @@
 </header>
 
 <main>
-  <section id="v-home" class="view act">
-    <div class="card">
-      <div class="ringwrap">
-        <div class="ring">
-          <svg width="130" height="130"><circle cx="65" cy="65" r="56" fill="none" stroke="#e5e7eb" stroke-width="12"/><circle id="ringC" cx="65" cy="65" r="56" fill="none" stroke="#16a34a" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9" style="transition:stroke-dashoffset .5s"/></svg>
-          <div class="c"><b id="remain">0</b><span>kcal restantes</span></div>
-        </div>
-        <div class="stats">
-          <div><span>Objectif</span><b id="sObj">0</b></div>
-          <div><span>Mangé</span><b id="sEat">0</b></div>
-          <div><span>Sport</span><b id="sSport">0</b></div>
-        </div>
-      </div>
-      <div class="macros" id="macros"></div>
-    </div>
-    <div id="advice"></div>
-    <div id="meals"></div>
-    <div class="card">
-      <h2>🏃 Sport du jour</h2>
-      <div class="chips" id="sportChips"></div>
-      <div class="row"><input type="number" id="sportMin" placeholder="Minutes" inputmode="numeric"><button class="btn" style="margin:0;padding:11px" onclick="addSport()">Ajouter</button></div>
-      <div id="sportList" class="note"></div>
-    </div>
-  </section>
-
-  <section id="v-stats" class="view">
-    <div class="card"><h2>📊 7 derniers jours</h2><div class="hist" id="hist"></div><div class="note" id="histAvg"></div></div>
-    <div class="card"><h2>⚖️ Mon suivi</h2><div id="bmiInfo" style="font-size:14px;line-height:1.6"></div></div>
-  </section>
-  
+  <section id="v-journal" class="view act"></section>
   <section id="v-agenda" class="view"></section>
-  
   <section id="v-portion" class="view"></section>
-
-  <section id="v-profile" class="view">
-    <div class="card">
-      <h2>👤 Mon profil</h2>
-      <div class="row"><div><label>Sexe</label><select id="pSex"><option value="m">Homme</option><option value="f">Femme</option></select></div><div><label>Âge</label><input type="number" id="pAge" inputmode="numeric" placeholder="30"></div></div>
-      <div class="row"><div><label>Poids (kg)</label><input type="number" id="pW" inputmode="decimal" placeholder="70"></div><div><label>Taille (cm)</label><input type="number" id="pH" inputmode="numeric" placeholder="175"></div></div>
-      <label>Activité quotidienne (hors sport)</label>
-      <select id="pAct"><option value="1.2">Sédentaire (bureau)</option><option value="1.375">Légèrement actif</option><option value="1.55">Actif (debout, marche)</option><option value="1.725">Très actif (travail physique)</option></select>
-      <label>Objectif</label>
-      <select id="pGoal"><option value="-500">Perdre du poids (-500 kcal)</option><option value="-250">Perte douce (-250 kcal)</option><option value="0">Maintenir</option><option value="300">Prendre du muscle (+300 kcal)</option></select>
-      <label>Sport régulier ?</label>
-      <select id="pReg"><option value="0">Non / rarement</option><option value="1">1 à 3 fois par semaine</option><option value="2">4 fois par semaine ou plus</option></select>
-      <button class="btn" onclick="saveProfile()">Enregistrer</button>
-      <div class="note" id="calcInfo"></div>
-    </div>
-    <div class="card">
-      <h2>⚙️ Réglages IA (photo)</h2>
-      <label>Clé API Mammouth.ai</label>
-      <input type="password" id="apiKey" placeholder="Clé API" autocomplete="off">
-      <div class="note">La clé reste uniquement sur ton appareil.</div>
-      <button class="btn sec" onclick="saveKey()">Enregistrer la clé</button>
-      <button class="btn sec" style="border-color:var(--rd);color:var(--rd)" onclick="if(confirm('Effacer toutes les données ?')){localStorage.clear();location.reload()}">Effacer mes données</button>
-    </div>
-  </section>
+  <section id="v-profil" class="view"></section>
 </main>
 
 <nav>
-  <button class="act" onclick="go('home',this)"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Journal</button>
-  <button onclick="go('agenda',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</button>
-  <button onclick="go('stats',this)"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
-  <button class="cam" onclick="openAdd(guessMeal(),true)"><i><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></i></button>
-  <button onclick="go('portion',this)"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M4 7h16M4 7l-2 7a3 3 0 0 0 6 0zM20 7l-2 7a3 3 0 0 0 6 0z"/></svg>Portions</button>
-  <button onclick="go('profile',this)"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</button>
+  <button data-v="journal" class="act" onclick="go('journal')">🏠<span>Journal</span></button>
+  <button data-v="agenda" onclick="go('agenda')">📅<span>Agenda</span></button>
+  <button data-v="portion" onclick="go('portion')">⚖️<span>Portions</span></button>
+  <button data-v="profil" onclick="go('profil')">👤<span>Profil</span></button>
 </nav>
 
-<!-- Ajout de plat -->
-<div class="modal" id="mAdd"><div class="sheet">
-  <button class="close" onclick="closeM('mAdd')">×</button>
-  <h3>Ajouter un plat</h3>
-  <div class="chips" id="mealChips"></div>
-  <input type="file" accept="image/*" id="photoIn" style="display:none" onchange="onPhoto(this)">
-  <button class="btn" style="margin-top:4px" onclick="document.getElementById('photoIn').click()">📷 Prendre / choisir une photo</button>
-  <img id="prev" class="preview">
-  <div id="aiRes"></div>
-  <hr>
-  <label>🔍 Recherche manuelle</label>
-  <input id="search" placeholder="ex : pâtes, poulet, pomme…" oninput="doSearch()">
-  <div id="searchRes"></div>
-  <hr>
-  <label>✏️ Saisie libre</label>
-  <input id="cName" placeholder="Nom du plat">
-  <div class="row" style="margin-top:8px"><input id="cKcal" type="number" placeholder="kcal" inputmode="numeric"><input id="cG" type="number" placeholder="grammes (option)" inputmode="numeric"></div>
-  <button class="btn sec" onclick="addCustom()">Ajouter</button>
-</div></div>
-
-<!-- Quantité -->
-<div class="modal" id="mQty"><div class="sheet">
-  <button class="close" onclick="closeM('mQty')">×</button>
-  <h3 id="qName"></h3>
-  <div class="note" id="qBase"></div>
-  <label>Quantité (grammes)</label>
-  <input type="number" id="qG" inputmode="numeric" oninput="updQ()">
-  <div class="chips" id="qQuick"></div>
-  <div class="card" style="background:var(--gl);margin-top:12px;text-align:center"><b style="font-size:30px" id="qKcal">0</b> kcal<div class="note" id="qMac"></div></div>
-  <button class="btn" onclick="confirmQty()">Ajouter au repas</button>
+<div class="modal" id="modal"><div class="sheet">
+  <button class="close" onclick="closeM()">×</button>
+  <div id="mBody"></div>
 </div></div>
 
 <script src="js/core.js"></script>
 <script src="js/journal.js"></script>
-<script src="js/portion.js"></script>
-<script src="js/profil.js"></script>
 <script src="js/sport.js"></script>
 <script src="js/agenda.js"></script>
+<script src="js/portion.js"></script>
+<script src="js/profil.js"></script>
+<script>refresh();</script>
 </body>
 </html>
