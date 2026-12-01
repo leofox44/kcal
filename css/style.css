@@ -58,3 +58,5 @@ input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10
 .hist i{display:block;background:var(--g);border-radius:4px 4px 0 0;margin-bottom:3px;min-height:2px}
 .note{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.4}
 hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
+.cal .d .s{font-size:9px;line-height:1.1;overflow:hidden;white-space:nowrap}
+.cal .d .k,.cal .d .p{font-size:10px;line-height:1.1}
