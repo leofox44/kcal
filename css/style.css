@@ -7,3 +7,5 @@
 .cal-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:7px;margin-bottom:10px}.cal-head .mini{width:44px;padding:7px;font-size:21px}.cal-head h2{text-align:center;margin:0;font-size:clamp(16px,4.8vw,20px);overflow-wrap:anywhere}
 
 @media(max-width:520px){.row:has(> .btn){grid-template-columns:1fr}.sportline{grid-template-columns:minmax(0,1fr) auto}}
+
+.app-version{margin:18px 0 4px;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.08em}
