@@ -1,9 +1,9 @@
 const DB_KEY='ns_v2';
 const defaults={profile:{sex:'h',age:30,weight:75,height:178,act:1.375,goal:-300},days:{},foods:[],ai:{provider:'mammouth',model:'gpt-4o-mini',key:''},cloud:{url:'',anonKey:''}};
 let DB=(()=>{try{return Object.assign({},JSON.parse(JSON.stringify(defaults)),JSON.parse(localStorage.getItem(DB_KEY)||'{}'))}catch(e){return JSON.parse(JSON.stringify(defaults))}})();
-DB.profile=Object.assign({},defaults.profile,DB.profile||{});DB.days=DB.days||{};DB.foods=Array.isArray(DB.foods)?DB.foods:[];DB.ai=Object.assign({},defaults.ai,DB.ai||{});DB.cloud=Object.assign({},defaults.cloud,DB.cloud||{});
+DB.profile=Object.assign({},defaults.profile,DB.profile||{});DB.days=DB.days||{};DB.foods=Array.isArray(DB.foods)?DB.foods:[];DB.foods=DB.foods.map(f=>({...f,mode:f.mode==='unite'?'unite':'100g',unite:f.mode==='unite'?(f.unite||'unité'):'',poids_unite_g:+f.poids_unite_g||0}));DB.ai=Object.assign({},defaults.ai,DB.ai||{});DB.cloud=Object.assign({},defaults.cloud,DB.cloud||{});
 let CUR=new Date();let VIEW='journal';let _syncTimer=null;
-function save(){localStorage.setItem(DB_KEY,JSON.stringify(DB));localStorage.setItem('ns_local_updated',String(Date.now()));if(typeof queueAutoSync==='function')queueAutoSync()}
+function save(){DB.foods=(DB.foods||[]).map(f=>({...f,mode:f.mode==='unite'?'unite':'100g',unite:f.mode==='unite'?(f.unite||'unité'):'',poids_unite_g:+f.poids_unite_g||0}));localStorage.setItem(DB_KEY,JSON.stringify(DB));localStorage.setItem('ns_local_updated',String(Date.now()));if(typeof queueAutoSync==='function')queueAutoSync()}
 const iso=d=>{let x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};const curISO=()=>iso(CUR);
 function chDay(n){CUR.setDate(CUR.getDate()+n);refresh()}function setDay(s){CUR=new Date(s+'T12:00:00');refresh()}
 const MEALS={matin:'🌅 Petit-déjeuner',midi:'☀️ Déjeuner',gouter:'🍎 Goûter',soir:'🌙 Dîner'};
